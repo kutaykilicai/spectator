@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectator — İnteraktif Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F0;--surface:#fff;--surface-2:#F6F8F7;--ink:#10211B;--ink-2:#34463F;--muted:#6E7F78;--line:#E4EAE7;
+  --primary:#0E7C66;--primary-2:#13A082;--primary-700:#0B5E4D;--accent:#FF7A59;
+  --good:#1FB57A;--warn:#EFA13C;--crit:#EF5B5B;--info:#3F8CD6;
+  --good-bg:#E4F6EE;--warn-bg:#FCF1DE;--crit-bg:#FCE6E6;--info-bg:#E6F0FB;
+  --shadow:0 1px 2px rgba(16,33,27,.04),0 10px 30px rgba(16,33,27,.07);--r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+.demo-flag{background:var(--ink);color:#cfe7df;text-align:center;font-size:12.5px;padding:8px;font-weight:500;letter-spacing:.3px}
+.demo-flag b{color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 22px 60px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0e7c66,#0b5e4d);
+  display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(11,94,77,.6)}
+.logo-text{font-weight:800;font-size:20px;letter-spacing:-.4px}
+.logo-text span{color:var(--primary)}
+.logo-sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-2px}
+.live-chip{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  padding:9px 15px;border-radius:999px;box-shadow:var(--shadow);font-weight:700;font-size:13.5px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--good);position:relative}
+.live-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--good);opacity:.5;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;font-size:13.5px}
+.switch-sub{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow);flex-wrap:wrap}
+.switch-sub a{padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);text-decoration:none;transition:.15s}
+.switch-sub a.on{background:var(--primary);color:#fff}
+.switch-sub a:hover:not(.on){color:var(--primary)}
+
+/* layout */
+.app{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px}.between{display:flex;align-items:center;justify-content:space-between}
+
+/* subject hero */
+.subject{display:flex;align-items:center;gap:14px;transition:.3s}
+.subject.crit{box-shadow:0 0 0 3px rgba(239,91,91,.18);border-color:#f3c2c0}
+.sub-av{width:56px;height:56px;border-radius:16px;background:var(--info-bg);display:grid;place-items:center;font-size:28px;flex:none}
+.sub-name{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.sub-meta{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:800;padding:6px 13px;border-radius:999px}
+.pill.good{background:var(--good-bg);color:#0c7a52}.pill.warn{background:var(--warn-bg);color:#9a6710}.pill.crit{background:var(--crit-bg);color:#b3322f}
+
+/* AI summary */
+.ai-sum{background:linear-gradient(135deg,#0e7c66,#0b5e4d);color:#eafaf4;border:0;position:relative;overflow:hidden}
+.ai-sum h3{color:#bfeadd}
+.ai-sum p{font-size:14.5px;color:#e6f5ef}
+.ai-sum .spark{position:absolute;right:-12px;top:-12px;opacity:.16}
+.btn-ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;
+  font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:.25s}
+.stat.flash{background:#def6ec;border-color:#9fe3c4;transform:translateY(-2px)}
+.stat .ic{font-size:18px}.stat .v{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-top:3px}
+.stat .v small{font-size:11px;color:var(--muted);font-weight:600}
+.stat .k{font-size:11px;color:var(--muted);font-weight:600}
+
+/* timeline feed */
+.feed{max-height:300px;overflow-y:auto;padding-right:4px}
+.feed::-webkit-scrollbar{width:6px}.feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.ev{display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line);animation:slidein .35s ease}
+.ev:last-child{border-bottom:0}
+@keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.ev .node{width:11px;height:11px;border-radius:50%;margin-top:5px;flex:none}
+.ev.good .node{background:var(--good)}.ev.info .node{background:var(--info)}.ev.warn .node{background:var(--warn)}.ev.crit .node{background:var(--crit)}
+.ev .t{font-size:11.5px;color:var(--muted);font-weight:700}
+.ev .d{font-size:14px;font-weight:600}
+
+/* control panel */
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cbtn{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink);transition:.18s;text-align:left}
+.cbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(16,33,27,.3);border-color:#cfe0d8}
+.cbtn .e{font-size:17px}
+.cbtn.danger{background:var(--crit-bg);border-color:#f3c2c0;color:#b3322f}
+.cbtn.full{grid-column:1/-1;justify-content:center;background:var(--surface);color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:700}
+.sw{width:44px;height:25px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--primary)}.sw.on::after{left:22px}
+
+/* alerts */
+.alert{display:flex;gap:11px;align-items:flex-start;border-left:4px solid var(--line);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:12px;padding:11px;animation:slidein .35s ease;margin-bottom:9px}
+.alert:last-child{margin-bottom:0}
+.alert.crit{border-left-color:var(--crit);background:#fff7f7}.alert.warn{border-left-color:var(--warn)}.alert.info{border-left-color:var(--info)}
+.alert .ai-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:15px}
+.alert.crit .ai-ic{background:var(--crit-bg)}.alert.warn .ai-ic{background:var(--warn-bg)}.alert.info .ai-ic{background:var(--info-bg)}
+.btn-xs{font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.btn-xs.solid{background:var(--primary);color:#fff;border-color:var(--primary)}
+.btn-xs.crit{background:var(--crit);color:#fff;border-color:var(--crit)}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow-y:auto;padding-right:4px;margin-bottom:10px}
+.chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.bub{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;animation:slidein .3s ease}
+.bub.ai{background:var(--surface-2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.ai b{color:var(--primary-700)}.bub.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.chip{font-size:12px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.composer{display:flex;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 14px}
+.composer input{border:0;flex:1;font-family:inherit;font-size:13.5px;outline:none;background:transparent}
+.composer .send{width:34px;height:34px;border-radius:50%;background:var(--primary);border:0;display:grid;place-items:center;cursor:pointer;flex:none}
+
+/* fall flash */
+.flash-crit{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(239,91,91,.55);
+  opacity:0;z-index:99;transition:opacity .25s}
+.flash-crit.on{opacity:1}
+
+@media(max-width:860px){.app{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="flash-crit" id="flash"></div>
+<div class="demo-flag"><b>İNTERAKTİF DEMO</b> — Tamamen kamerasız (mmWave + akıllı kap). Butonlarla sensör olaylarını tetikleyin; arayüz canlı güncellenir. Veriler simülasyondur.</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8be0c9" stroke-width="1.8" stroke-linecap="round">
+          <path d="M7.8 16.2a6 6 0 010-8.4"/><path d="M16.2 7.8a6 6 0 010 8.4"/><circle cx="12" cy="12" r="1.4" fill="#8be0c9"/>
+          <path d="M4.8 19.2a10.5 10.5 0 010-14.4"/><path d="M19.2 4.8a10.5 10.5 0 010 14.4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">Spect<span>a</span>tor</div>
+        <div class="logo-sub">Canlı bakım gözlem · demo</div>
+      </div>
+    </div>
+    <div class="switch-sub">
+      <a href="index.html" class="on">👴 Yaşlı</a>
+      <a href="engelli.html">🧑‍🦽 Engelli</a>
+      <a href="hayvan.html">🐈 Hayvan</a>
+    </div>
+    <div class="row">
+      <span class="clock" id="clock">--:--:--</span>
+      <span class="live-chip"><span class="live-dot"></span> CANLI</span>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- LEFT -->
+    <div class="col">
+      <div class="card subject" id="subjectCard">
+        <div class="sub-av">👴</div>
+        <div style="flex:1">
+          <div class="sub-name">Ahmet Bey</div>
+          <div class="sub-meta">78 · Tip-2 diyabet · ev · yatak odası + salon</div>
+        </div>
+        <span class="pill good" id="statusPill">İyi</span>
+      </div>
+
+      <div class="card ai-sum">
+        <svg class="spark" width="92" height="92" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9z"/></svg>
+        <div class="between"><h3>✨ Spectator AI · Günlük Özet</h3><button class="btn-ghost" id="refreshSum">Yenile</button></div>
+        <p id="summary"></p>
+      </div>
+
+      <div class="card">
+        <h3>Bugünün Durumu</h3>
+        <div class="stats">
+          <div class="stat" id="st-uyku"><div class="ic">🛏️</div><div class="v" id="v-uyku">6s 40<small>dk</small></div><div class="k">Uyku</div></div>
+          <div class="stat" id="st-ilac"><div class="ic">💊</div><div class="v" id="v-ilac">2<small>/3</small></div><div class="k">İlaç</div></div>
+          <div class="stat" id="st-tuv"><div class="ic">🚻</div><div class="v" id="v-tuv">4</div><div class="k">Tuvalet</div></div>
+          <div class="stat" id="st-ogun"><div class="ic">🍽️</div><div class="v" id="v-ogun">2</div><div class="k">Öğün</div></div>
+          <div class="stat" id="st-akt"><div class="ic">🚶</div><div class="v" id="v-akt">62<small>%</small></div><div class="k">Aktivite</div></div>
+          <div class="stat" id="st-su"><div class="ic">💧</div><div class="v" id="v-su">650<small>ml</small></div><div class="k">Su (hidrasyon)</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between"><h3>Canlı Olay Akışı</h3><span class="clock" id="evCount"></span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="col">
+      <div class="card">
+        <h3>Demo Kontrol Paneli</h3>
+        <div class="ctrl-grid">
+          <button class="cbtn" data-act="ilac"><span class="e">💊</span> İlaç al</button>
+          <button class="cbtn" data-act="yemek"><span class="e">🍽️</span> Yemek (altlık·g)</button>
+          <button class="cbtn" data-act="su"><span class="e">💧</span> Su içti (bardak·ml)</button>
+          <button class="cbtn" data-act="tuvalet"><span class="e">🚻</span> Tuvalet</button>
+          <button class="cbtn" data-act="aktivite"><span class="e">🚶</span> Hareket</button>
+          <button class="cbtn" data-act="uyku"><span class="e">🌙</span> <span id="uykuBtnLbl">Uyudu</span></button>
+          <button class="cbtn" data-act="medgec"><span class="e">⏰</span> İlaç saatini kaçır</button>
+          <button class="cbtn danger" data-act="dusme" style="grid-column:1/-1;justify-content:center"><span class="e">🚨</span> Düşme algıla (mmWave)</button>
+          <button class="cbtn full" data-act="reset">↺ Demoyu sıfırla</button>
+        </div>
+        <div class="toggle"><span>🔄 Otomatik simülasyon</span><div class="sw on" id="autoSw"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="between"><h3>Uyarılar</h3><span class="pill good" id="alertCount" style="font-size:11px">0 aktif</span></div>
+        <div id="alerts"><div class="empty">Aktif uyarı yok 🟢</div></div>
+      </div>
+
+      <div class="card">
+        <h3>AI Asistan — canlı veriyle konuş</h3>
+        <div class="chat" id="chat"></div>
+        <div class="chips" id="chips">
+          <span class="chip">İlacını aldı mı?</span>
+          <span class="chip">Uykusu nasıldı?</span>
+          <span class="chip">Ne kadar su içti?</span>
+          <span class="chip">Kaç kez tuvalete çıktı?</span>
+          <span class="chip">Genel durumu?</span>
+        </div>
+        <div class="composer">
+          <input id="chatInput" placeholder="Bir soru yazın…" autocomplete="off">
+          <button class="send" id="chatSend"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l18-8-8 18-2-7-8-3z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var init = function(){ return {uykuDk:400,uyuyor:false,ilacAlinan:2,ilacToplam:3,tuvalet:4,ogun:2,aktivite:62,su:650,dusme:false,medOverdue:false}; };
+  var state = init();
+  var events = [], alerts = [], auto = true, autoTimer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  function pad(n){ return (n<10?'0':'')+n; }
+  function nowHM(){ var d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+  function fmtSleep(m){ return Math.floor(m/60)+'s '+pad(m%60)+'dk'; }
+
+  // ---- clock ----
+  function tick(){ var d=new Date(); $('clock').textContent = pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds()); }
+  tick(); setInterval(tick,1000);
+
+  // ---- status ----
+  function status(){
+    if(state.dusme) return {label:'Kritik',cls:'crit'};
+    if(state.medOverdue) return {label:'Dikkat',cls:'warn'};
+    return {label:'İyi',cls:'good'};
+  }
+  function renderStatus(){
+    var s=status(), p=$('statusPill'); p.textContent=s.label; p.className='pill '+s.cls;
+    $('subjectCard').classList.toggle('crit', s.cls==='crit');
+  }
+
+  // ---- stats ----
+  function flash(id){ var e=$(id); if(!e)return; e.classList.add('flash'); setTimeout(function(){e.classList.remove('flash');},450); }
+  function renderStats(){
+    $('v-uyku').innerHTML = Math.floor(state.uykuDk/60)+'s '+pad(state.uykuDk%60)+'<small>dk</small>';
+    $('v-ilac').innerHTML = state.ilacAlinan+'<small>/'+state.ilacToplam+'</small>';
+    $('v-tuv').textContent = state.tuvalet;
+    $('v-ogun').textContent = state.ogun;
+    $('v-akt').innerHTML = state.aktivite+'<small>%</small>';
+    $('v-su').innerHTML = state.su+'<small>ml</small>';
+  }
+
+  // ---- events feed ----
+  function addEvent(d,type){
+    events.unshift({t:nowHM(),d:d,type:type||'good'});
+    if(events.length>14) events.pop();
+    var f=$('feed'); f.innerHTML='';
+    events.forEach(function(e){
+      var div=document.createElement('div'); div.className='ev '+e.type;
+      div.innerHTML='<div class="node"></div><div><div class="t">'+e.t+'</div><div class="d">'+e.d+'</div></div>';
+      f.appendChild(div);
+    });
+    $('evCount').textContent = events.length+' olay';
+  }
+
+  // ---- alerts ----
+  function renderAlerts(){
+    var box=$('alerts'); box.innerHTML='';
+    if(!alerts.length){ box.innerHTML='<div class="empty">Aktif uyarı yok 🟢</div>'; }
+    alerts.forEach(function(a){
+      var div=document.createElement('div'); div.className='alert '+a.cls;
+      var actions='';
+      if(a.id==='dusme') actions='<div style="margin-top:8px;display:flex;gap:7px"><button class="btn-xs crit" data-alert="acil">Acil — ara</button><button class="btn-xs" data-alert="yanlis">Yanlış alarm</button></div>';
+      if(a.id==='med') actions='<div style="margin-top:8px;display:flex;gap:7px"><button class="btn-xs solid" data-alert="hatirlat">Hatırlat</button></div>';
+      div.innerHTML='<div class="ai-ic">'+a.icon+'</div><div style="flex:1"><div class="between"><b style="font-size:13.5px">'+a.title+'</b><span class="t" style="font-size:11px;color:var(--muted)">'+a.t+'</span></div><div style="font-size:13px;color:var(--muted)">'+a.desc+'</div>'+actions+'</div>';
+      box.appendChild(div);
+    });
+    var c=$('alertCount'); c.textContent=alerts.length+' aktif';
+    c.className='pill '+(alerts.some(function(a){return a.cls==='crit';})?'crit':(alerts.length?'warn':'good'));
+    c.style.fontSize='11px';
+    box.querySelectorAll('[data-alert]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var k=b.dataset.alert;
+        if(k==='yanlis'){ state.dusme=false; alerts=alerts.filter(function(a){return a.id!=='dusme';}); addEvent('Düşme: yanlış alarm onaylandı (oturma)','info'); }
+        if(k==='acil'){ alerts=alerts.filter(function(a){return a.id!=='dusme';}); addEvent('🚑 Acil servis bilgilendirildi','crit'); }
+        if(k==='hatirlat'){ addEvent('İlaç hatırlatması gönderildi','info'); }
+        renderAlerts(); renderStatus(); renderSummary();
+      });
+    });
+  }
+  function addAlert(a){ if(!alerts.some(function(x){return x.id===a.id;})){ a.t=nowHM(); alerts.unshift(a);} }
+
+  // ---- AI summary ----
+  function genSummary(){
+    var s=status(), p=[];
+    p.push(state.uyuyor?'Ahmet Bey şu anda <b>uyuyor</b>.':'Ahmet Bey <b>'+s.label.toLowerCase()+'</b> durumda, uyanık.');
+    p.push('Bugün uyku '+fmtSleep(state.uykuDk)+', ilaç '+state.ilacAlinan+'/'+state.ilacToplam+', su '+state.su+' ml, '+state.tuvalet+' kez tuvalet, '+state.ogun+' öğün.');
+    if(state.dusme) p.push('<b style="color:#ffd2cc">⚠ Düşme şüphesi aktif — kontrol gerekiyor.</b>');
+    else if(state.medOverdue) p.push('İlaç saati geçti; hatırlatma gönderildi.');
+    else p.push('Olağandışı durum yok.');
+    p.push('Aktivite seviyesi %'+state.aktivite+'.');
+    return p.join(' ');
+  }
+  function renderSummary(){ $('summary').innerHTML = genSummary(); }
+
+  // ---- AI chat ----
+  function bub(text,who){
+    var d=document.createElement('div'); d.className='bub '+who;
+    d.innerHTML = who==='ai' ? '<b>✨ Spectator AI:</b> '+text : text;
+    $('chat').appendChild(d); $('chat').scrollTop=$('chat').scrollHeight;
+  }
+  function answer(q){
+    q=q.toLowerCase();
+    if(/(ilaç|ilac|doz)/.test(q)){
+      if(state.ilacAlinan>=state.ilacToplam) return 'Bugünkü tüm dozlar alındı ('+state.ilacAlinan+'/'+state.ilacToplam+'). ✅';
+      return state.ilacAlinan+'/'+state.ilacToplam+' doz alındı. '+(state.medOverdue?'<b>Bir doz gecikti</b>, hatırlatma gönderildi.':'Kalan doz saatinde bekleniyor.');
+    }
+    if(/(uyku|uyu|uyan)/.test(q)) return 'Bugün toplam <b>'+fmtSleep(state.uykuDk)+'</b> uyku kaydedildi'+(state.uyuyor?' ve şu an uyuyor.':'.')+' Haftalık ortalamaya yakın.';
+    if(/(tuvalet|wc|lavabo)/.test(q)) return 'Bugün <b>'+state.tuvalet+' kez</b> tuvalet kullanımı kaydedildi — normal aralıkta.';
+    if(/(su|hidrasyon|sıvı|sivi|içti|içecek)/.test(q)) return 'Bugün <b>'+state.su+' ml</b> sıvı aldı (akıllı bardak, yudum yudum)'+(state.su<900?' — günlük hedefin altında, hatırlatma uygun. 💧':' — hedefe uygun. 👍');
+    if(/(yemek|öğün|ogun|ye|beslen)/.test(q)) return 'Bugün <b>'+state.ogun+' öğün</b> yedi (akıllı altlık gram bazlı doğruladı). Porsiyon tüketimi normal.';
+    if(/(düş|dus|kaza)/.test(q)) return state.dusme?'<b style="color:#b3322f">Şu an düşme şüphesi aktif!</b> Lütfen kontrol edin.':'Bugün düşme algılanmadı. mmWave radar aktif. 🟢';
+    if(/(durum|nasıl|nasil|iyi mi|özet|ozet|rapor)/.test(q)) return genSummary();
+    if(/(aktivite|hareket)/.test(q)) return 'Aktivite seviyesi <b>%'+state.aktivite+'</b>'+(state.aktivite<50?' — bugün biraz düşük.':' — normal.');
+    return 'Şu an Ahmet Bey için durum: <b>'+status().label+'</b>. İlaç, uyku, tuvalet, yemek veya aktivite hakkında sorabilirsiniz.';
+  }
+  function ask(q){ if(!q.trim())return; bub(q,'me'); setTimeout(function(){ bub(answer(q),'ai'); },350); }
+
+  // ---- actions ----
+  function act(a){
+    switch(a){
+      case 'ilac':
+        if(state.ilacAlinan<state.ilacToplam){ state.ilacAlinan++; addEvent('💊 İlaç alındı (akıllı kutu doğruladı)','info'); flash('st-ilac'); }
+        else addEvent('💊 Tüm dozlar zaten alınmış','good');
+        state.medOverdue=false; alerts=alerts.filter(function(x){return x.id!=='med';}); break;
+      case 'yemek': var g=260+Math.floor(Math.random()*180); if(state.ogun<5){state.ogun++;} addEvent('🍽️ Öğün — akıllı altlık ~'+g+'g, '+(8+Math.floor(Math.random()*12))+'dk','good'); flash('st-ogun'); break;
+      case 'su': var ml=120+Math.floor(Math.random()*130); state.su+=ml; addEvent('💧 Su içildi (akıllı bardak · +'+ml+'ml)','good'); flash('st-su'); break;
+      case 'tuvalet': state.tuvalet++; addEvent('🚻 Tuvalet kullanımı','good'); flash('st-tuv'); break;
+      case 'aktivite': state.aktivite=Math.min(100,state.aktivite+7); addEvent('🚶 Hareket / aktivite algılandı (salon)','good'); flash('st-akt'); break;
+      case 'uyku':
+        state.uyuyor=!state.uyuyor;
+        if(state.uyuyor){ addEvent('🌙 Uykuya geçti (mmWave)','info'); $('uykuBtnLbl').textContent='Uyandı'; }
+        else { var add=30+Math.floor(Math.random()*60); state.uykuDk+=add; addEvent('☀️ Uyandı — '+add+'dk uyku eklendi','good'); $('uykuBtnLbl').textContent='Uyudu'; flash('st-uyku'); }
+        break;
+      case 'medgec': state.medOverdue=true; addAlert({id:'med',cls:'warn',icon:'💊',title:'İlaç saati geçti',desc:'Ahmet Bey — doz henüz alınmadı.'}); addEvent('⏰ İlaç saati geçti','warn'); break;
+      case 'dusme':
+        state.dusme=true; addAlert({id:'dusme',cls:'crit',icon:'🚨',title:'Düşme şüphesi algılandı',desc:'mmWave radar tetikledi — yatak odası. Onay bekleniyor.'});
+        addEvent('🚨 Düşme şüphesi algılandı (mmWave)','crit');
+        var fl=$('flash'); fl.classList.add('on'); setTimeout(function(){fl.classList.remove('on');},900);
+        break;
+      case 'reset': state=init(); events=[]; alerts=[]; $('uykuBtnLbl').textContent='Uyudu'; addEvent('Demo sıfırlandı','good'); break;
+    }
+    renderStats(); renderStatus(); renderAlerts(); renderSummary();
+  }
+
+  // ---- wire up ----
+  document.querySelectorAll('.cbtn').forEach(function(b){ b.addEventListener('click',function(){ act(b.dataset.act); }); });
+  $('refreshSum').addEventListener('click',function(){ renderSummary(); });
+  $('chatSend').addEventListener('click',function(){ ask($('chatInput').value); $('chatInput').value=''; });
+  $('chatInput').addEventListener('keydown',function(e){ if(e.key==='Enter'){ ask(this.value); this.value=''; } });
+  document.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){ ask(c.textContent); }); });
+
+  // auto-sim
+  var autoSw=$('autoSw');
+  function startAuto(){ autoTimer=setInterval(function(){
+    if(state.dusme) return;
+    var pool=['tuvalet','aktivite','su']; if(state.ogun<4) pool.push('yemek');
+    act(pool[Math.floor(Math.random()*pool.length)]);
+  }, 6500); }
+  function stopAuto(){ clearInterval(autoTimer); }
+  autoSw.addEventListener('click',function(){ auto=!auto; autoSw.classList.toggle('on',auto); auto?startAuto():stopAuto(); });
+
+  // init render
+  renderStats(); renderStatus(); renderAlerts(); renderSummary();
+  addEvent('07:10 öncesi olaylar yüklendi · izleme aktif','good');
+  bub('Merhaba 👋 Ahmet Bey’i <b>kamerasız</b> izliyorum — mmWave radar + akıllı kaplar (gram/ml). Soldaki panelden olay tetikleyebilir, bana durumu sorabilirsiniz.','ai');
+  startAuto();
+})();
+</script>
+</body>
+</html>

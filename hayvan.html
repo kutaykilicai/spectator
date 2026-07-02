@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectator — İnteraktif Demo · Evcil Hayvan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F0;--surface:#fff;--surface-2:#F6F8F7;--ink:#10211B;--ink-2:#34463F;--muted:#6E7F78;--line:#E4EAE7;
+  --primary:#0E7C66;--primary-2:#13A082;--primary-700:#0B5E4D;--accent:#FF7A59;
+  --good:#1FB57A;--warn:#EFA13C;--crit:#EF5B5B;--info:#3F8CD6;
+  --good-bg:#E4F6EE;--warn-bg:#FCF1DE;--crit-bg:#FCE6E6;--info-bg:#E6F0FB;
+  --shadow:0 1px 2px rgba(16,33,27,.04),0 10px 30px rgba(16,33,27,.07);--r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;line-height:1.5}
+.demo-flag{background:var(--ink);color:#cfe7df;text-align:center;font-size:12.5px;padding:8px;font-weight:500;letter-spacing:.3px}
+.demo-flag b{color:#fff}
+.wrap{max-width:1160px;margin:0 auto;padding:22px 22px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.logo-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0e7c66,#0b5e4d);
+  display:grid;place-items:center;box-shadow:0 6px 16px -6px rgba(11,94,77,.6)}
+.logo-text{font-weight:800;font-size:20px;letter-spacing:-.4px}
+.logo-text span{color:var(--primary)}
+.logo-sub{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-2px}
+.live-chip{display:inline-flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);
+  padding:9px 15px;border-radius:999px;box-shadow:var(--shadow);font-weight:700;font-size:13.5px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--good);position:relative}
+.live-dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--good);opacity:.5;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+.clock{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:700;font-size:13.5px}
+.switch-sub{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow);flex-wrap:wrap}
+.switch-sub a{padding:7px 14px;border-radius:999px;font-weight:700;font-size:13px;color:var(--muted);text-decoration:none;transition:.15s}
+.switch-sub a.on{background:var(--primary);color:#fff}
+.switch-sub a:hover:not(.on){color:var(--primary)}
+.app{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px}.between{display:flex;align-items:center;justify-content:space-between}
+.subject{display:flex;align-items:center;gap:14px;transition:.3s}
+.subject.crit{box-shadow:0 0 0 3px rgba(239,91,91,.18);border-color:#f3c2c0}
+.sub-av{width:56px;height:56px;border-radius:16px;background:var(--info-bg);display:grid;place-items:center;font-size:28px;flex:none}
+.sub-name{font-size:20px;font-weight:800;letter-spacing:-.4px}
+.sub-meta{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;font-weight:800;padding:6px 13px;border-radius:999px}
+.pill.good{background:var(--good-bg);color:#0c7a52}.pill.warn{background:var(--warn-bg);color:#9a6710}.pill.crit{background:var(--crit-bg);color:#b3322f}
+.ai-sum{background:linear-gradient(135deg,#0e7c66,#0b5e4d);color:#eafaf4;border:0;position:relative;overflow:hidden}
+.ai-sum h3{color:#bfeadd}.ai-sum p{font-size:14.5px;color:#e6f5ef}
+.ai-sum .spark{position:absolute;right:-12px;top:-12px;opacity:.16}
+.btn-ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;transition:.25s}
+.stat.flash{background:#def6ec;border-color:#9fe3c4;transform:translateY(-2px)}
+.stat .ic{font-size:18px}.stat .v{font-size:19px;font-weight:800;letter-spacing:-.5px;margin-top:3px}
+.stat .v small{font-size:11px;color:var(--muted);font-weight:600}.stat .k{font-size:11px;color:var(--muted);font-weight:600}
+.feed{max-height:300px;overflow-y:auto;padding-right:4px}
+.feed::-webkit-scrollbar{width:6px}.feed::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.ev{display:flex;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line);animation:slidein .35s ease}
+.ev:last-child{border-bottom:0}
+@keyframes slidein{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.ev .node{width:11px;height:11px;border-radius:50%;margin-top:5px;flex:none}
+.ev.good .node{background:var(--good)}.ev.info .node{background:var(--info)}.ev.warn .node{background:var(--warn)}.ev.crit .node{background:var(--crit)}
+.ev .t{font-size:11.5px;color:var(--muted);font-weight:700}.ev .d{font-size:14px;font-weight:600}
+.ctrl-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cbtn{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:11px 12px;cursor:pointer;font-weight:700;font-size:13px;color:var(--ink);transition:.18s;text-align:left}
+.cbtn:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(16,33,27,.3);border-color:#cfe0d8}
+.cbtn .e{font-size:17px}
+.cbtn.danger{background:var(--crit-bg);border-color:#f3c2c0;color:#b3322f}
+.cbtn.full{grid-column:1/-1;justify-content:center}
+.cbtn.muted{background:var(--surface);color:var(--muted)}
+.toggle{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:13px;font-weight:700}
+.sw{width:44px;height:25px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--primary)}.sw.on::after{left:22px}
+.alert{display:flex;gap:11px;align-items:flex-start;border-left:4px solid var(--line);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:12px;padding:11px;animation:slidein .35s ease;margin-bottom:9px}
+.alert:last-child{margin-bottom:0}
+.alert.crit{border-left-color:var(--crit);background:#fff7f7}.alert.warn{border-left-color:var(--warn)}.alert.info{border-left-color:var(--info)}
+.alert .ai-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:15px}
+.alert.crit .ai-ic{background:var(--crit-bg)}.alert.warn .ai-ic{background:var(--warn-bg)}.alert.info .ai-ic{background:var(--info-bg)}
+.btn-xs{font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+.btn-xs.solid{background:var(--primary);color:#fff;border-color:var(--primary)}.btn-xs.crit{background:var(--crit);color:#fff;border-color:var(--crit)}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:14px 0}
+.chat{display:flex;flex-direction:column;gap:9px;max-height:260px;overflow-y:auto;padding-right:4px;margin-bottom:10px}
+.chat::-webkit-scrollbar{width:6px}.chat::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+.bub{max-width:88%;padding:10px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;animation:slidein .3s ease}
+.bub.ai{background:var(--surface-2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.ai b{color:var(--primary-700)}.bub.me{background:var(--primary);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.chip{font-size:12px;font-weight:600;background:var(--surface-2);border:1px solid var(--line);padding:6px 10px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.composer{display:flex;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 14px}
+.composer input{border:0;flex:1;font-family:inherit;font-size:13.5px;outline:none;background:transparent}
+.composer .send{width:34px;height:34px;border-radius:50%;background:var(--primary);border:0;display:grid;place-items:center;cursor:pointer;flex:none}
+@media(max-width:860px){.app{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="demo-flag"><b>İNTERAKTİF DEMO · EVCİL HAYVAN</b> — Kamerasız. Akıllı mama (SureFeed), su pınarı, akıllı tuvalet (Litter-Robot). Veriler simülasyondur.</div>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo-mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8be0c9" stroke-width="1.8" stroke-linecap="round">
+          <path d="M7.8 16.2a6 6 0 010-8.4"/><path d="M16.2 7.8a6 6 0 010 8.4"/><circle cx="12" cy="12" r="1.4" fill="#8be0c9"/>
+          <path d="M4.8 19.2a10.5 10.5 0 010-14.4"/><path d="M19.2 4.8a10.5 10.5 0 010 14.4"/>
+        </svg>
+      </div>
+      <div><div class="logo-text">Spect<span>a</span>tor</div><div class="logo-sub">Canlı bakım gözlem · demo</div></div>
+    </div>
+    <div class="switch-sub">
+      <a href="index.html">👴 Yaşlı</a>
+      <a href="engelli.html">🧑‍🦽 Engelli</a>
+      <a href="hayvan.html" class="on">🐈 Hayvan</a>
+    </div>
+    <div class="row"><span class="clock" id="clock">--:--:--</span><span class="live-chip"><span class="live-dot"></span> CANLI</span></div>
+  </div>
+
+  <div class="app">
+    <div class="col">
+      <div class="card subject" id="subjectCard">
+        <div class="sub-av">🐈</div>
+        <div style="flex:1"><div class="sub-name">Pamuk</div><div class="sub-meta">Kedi · 4 yaş · British Shorthair · ev</div></div>
+        <span class="pill good" id="statusPill">İyi</span>
+      </div>
+      <div class="card ai-sum">
+        <svg class="spark" width="92" height="92" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9z"/></svg>
+        <div class="between"><h3>✨ Spectator AI · Günlük Özet</h3><button class="btn-ghost" id="refreshSum">Yenile</button></div>
+        <p id="summary"></p>
+      </div>
+      <div class="card">
+        <h3>Bugünün Durumu</h3>
+        <div class="stats">
+          <div class="stat" id="st-mama"><div class="ic">🍖</div><div class="v" id="v-mama">38<small>g</small></div><div class="k">Mama</div></div>
+          <div class="stat" id="st-su"><div class="ic">💧</div><div class="v" id="v-su">160<small>ml</small></div><div class="k">Su</div></div>
+          <div class="stat" id="st-litter"><div class="ic">🚽</div><div class="v" id="v-litter">3</div><div class="k">Litter ziyaret</div></div>
+          <div class="stat" id="st-akt"><div class="ic">🐾</div><div class="v" id="v-akt">55<small>%</small></div><div class="k">Aktivite</div></div>
+          <div class="stat" id="st-uyku"><div class="ic">😴</div><div class="v" id="v-uyku">12s 40<small>dk</small></div><div class="k">Uyku</div></div>
+          <div class="stat" id="st-kilo"><div class="ic">⚖️</div><div class="v" id="v-kilo">4.2<small>kg</small></div><div class="k">Kilo</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="between"><h3>Canlı Olay Akışı</h3><span class="clock" id="evCount"></span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card">
+        <h3>Demo Kontrol Paneli</h3>
+        <div class="ctrl-grid">
+          <button class="cbtn" data-act="mama"><span class="e">🍖</span> Mama yedi (SureFeed·g)</button>
+          <button class="cbtn" data-act="su"><span class="e">💧</span> Su içti (pınar·ml)</button>
+          <button class="cbtn" data-act="litter"><span class="e">🚽</span> Litter ziyareti</button>
+          <button class="cbtn" data-act="akt"><span class="e">🐾</span> Oyun / hareket</button>
+          <button class="cbtn" data-act="uyku"><span class="e">😴</span> <span id="uykuBtnLbl">Uyudu</span></button>
+          <button class="cbtn" data-act="tarti"><span class="e">⚖️</span> Tartım (Litter-Robot)</button>
+          <button class="cbtn danger full" data-act="uti"><span class="e">🚨</span> Anormal litter (UTI şüphesi)</button>
+          <button class="cbtn muted full" data-act="reset">↺ Demoyu sıfırla</button>
+        </div>
+        <div class="toggle"><span>🔄 Otomatik simülasyon</span><div class="sw on" id="autoSw"></div></div>
+      </div>
+      <div class="card">
+        <div class="between"><h3>Uyarılar</h3><span class="pill good" id="alertCount" style="font-size:11px">0 aktif</span></div>
+        <div id="alerts"><div class="empty">Aktif uyarı yok 🟢</div></div>
+      </div>
+      <div class="card">
+        <h3>AI Asistan — canlı veriyle konuş</h3>
+        <div class="chat" id="chat"></div>
+        <div class="chips" id="chips">
+          <span class="chip">İştahı nasıl?</span>
+          <span class="chip">Bugün ne kadar su içti?</span>
+          <span class="chip">Litter / idrar durumu?</span>
+          <span class="chip">Genel sağlığı?</span>
+        </div>
+        <div class="composer"><input id="chatInput" placeholder="Bir soru yazın…" autocomplete="off"><button class="send" id="chatSend"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l18-8-8 18-2-7-8-3z"/></svg></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var init=function(){return {mamaG:38,su:160,litter:3,aktivite:55,uykuDk:760,kilo:4.2,uyuyor:false,uti:false};};
+  var state=init(), events=[], alerts=[], auto=true, autoTimer=null;
+  var $=function(id){return document.getElementById(id);};
+  function pad(n){return (n<10?'0':'')+n;}
+  function nowHM(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes());}
+  function fmtSleep(m){return Math.floor(m/60)+'s '+pad(m%60)+'dk';}
+  function tick(){var d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
+  tick();setInterval(tick,1000);
+
+  function status(){
+    if(state.uti) return {label:'Dikkat',cls:'warn'};
+    if(state.mamaG<20) return {label:'Dikkat',cls:'warn'};
+    return {label:'İyi',cls:'good'};
+  }
+  function renderStatus(){var s=status(),p=$('statusPill');p.textContent=s.label;p.className='pill '+s.cls;$('subjectCard').classList.toggle('crit',false);}
+  function flash(id){var e=$(id);if(!e)return;e.classList.add('flash');setTimeout(function(){e.classList.remove('flash');},450);}
+  function renderStats(){
+    $('v-mama').innerHTML=state.mamaG+'<small>g</small>';
+    $('v-su').innerHTML=state.su+'<small>ml</small>';
+    $('v-litter').textContent=state.litter;
+    $('v-akt').innerHTML=state.aktivite+'<small>%</small>';
+    $('v-uyku').innerHTML=Math.floor(state.uykuDk/60)+'s '+pad(state.uykuDk%60)+'<small>dk</small>';
+    $('v-kilo').innerHTML=state.kilo.toFixed(1)+'<small>kg</small>';
+  }
+  function addEvent(d,type){
+    events.unshift({t:nowHM(),d:d,type:type||'good'});if(events.length>14)events.pop();
+    var f=$('feed');f.innerHTML='';
+    events.forEach(function(e){var x=document.createElement('div');x.className='ev '+e.type;x.innerHTML='<div class="node"></div><div><div class="t">'+e.t+'</div><div class="d">'+e.d+'</div></div>';f.appendChild(x);});
+    $('evCount').textContent=events.length+' olay';
+  }
+  function addAlert(a){if(!alerts.some(function(x){return x.id===a.id;})){a.t=nowHM();alerts.unshift(a);}}
+  function renderAlerts(){
+    var box=$('alerts');box.innerHTML='';
+    if(!alerts.length)box.innerHTML='<div class="empty">Aktif uyarı yok 🟢</div>';
+    alerts.forEach(function(a){
+      var d=document.createElement('div');d.className='alert '+a.cls;var act='';
+      if(a.id==='uti')act='<div style="margin-top:8px;display:flex;gap:7px"><button class="btn-xs solid" data-alert="vet">Veterinere bildir</button><button class="btn-xs" data-alert="cozuldu">Normal / çözüldü</button></div>';
+      d.innerHTML='<div class="ai-ic">'+a.icon+'</div><div style="flex:1"><div class="between"><b style="font-size:13.5px">'+a.title+'</b><span class="t" style="font-size:11px;color:var(--muted)">'+a.t+'</span></div><div style="font-size:13px;color:var(--muted)">'+a.desc+'</div>'+act+'</div>';
+      box.appendChild(d);
+    });
+    var c=$('alertCount');c.textContent=alerts.length+' aktif';c.className='pill '+(alerts.length?'warn':'good');c.style.fontSize='11px';
+    box.querySelectorAll('[data-alert]').forEach(function(b){b.addEventListener('click',function(){
+      var k=b.dataset.alert;
+      if(k==='vet'){addEvent('🏥 Veteriner bilgilendirildi (litter raporu paylaşıldı)','info');}
+      if(k==='cozuldu'){state.uti=false;alerts=alerts.filter(function(a){return a.id!=='uti';});addEvent('Litter paterni normale döndü','good');}
+      renderAll();
+    });});
+  }
+  function genSummary(){
+    var s=status(),p=[];
+    p.push(state.uyuyor?'Pamuk şu anda <b>uyuyor</b> 😴.':'Pamuk <b>'+s.label.toLowerCase()+'</b> durumda.');
+    p.push('Bugün '+state.mamaG+' g mama, '+state.su+' ml su, '+state.litter+' litter ziyareti. Uyku '+fmtSleep(state.uykuDk)+', kilo '+state.kilo.toFixed(1)+' kg.');
+    if(state.uti)p.push('<b style="color:#ffd2cc">⚠ İdrar yolu şüphesi — sık litter ziyareti / az idrar. Veteriner önerilir.</b>');
+    else if(state.mamaG<20)p.push('İştah bugün düşük, izleniyor.');
+    else p.push('Olağandışı durum yok.');
+    p.push('Aktivite %'+state.aktivite+'.');
+    return p.join(' ');
+  }
+  function renderSummary(){$('summary').innerHTML=genSummary();}
+  function renderAll(){renderStats();renderStatus();renderAlerts();renderSummary();}
+
+  function bub(t,who){var d=document.createElement('div');d.className='bub '+who;d.innerHTML=who==='ai'?'<b>✨ Spectator AI:</b> '+t:t;$('chat').appendChild(d);$('chat').scrollTop=$('chat').scrollHeight;}
+  function answer(q){
+    q=q.toLowerCase();
+    if(/(mama|iştah|istah|yedi|yem|aç |açlık|aclik)/.test(q))return 'Bugün <b>'+state.mamaG+' g</b> mama yedi (SureFeed · Pamuk doğrulandı).'+(state.mamaG<20?' <b style="color:#b3322f">İştah belirgin düşük — izlenmeli.</b>':' İştah normal aralıkta.');
+    if(/(su|hidrasyon|sıvı|sivi|içti|içme)/.test(q))return 'Bugün <b>'+state.su+' ml</b> su içti (akıllı pınar). Kedilerde su tüketimi <b>böbrek sağlığı</b> için kritik takiptedir.';
+    if(/(tuvalet|litter|idrar|kum|çiş|cis)/.test(q))return state.uti?'<b style="color:#b3322f">Son saatlerde litter ziyareti arttı, idrar az</b> ('+state.litter+' ziyaret) — idrar yolu enfeksiyonu olabilir, veteriner önerilir.':'Bugün <b>'+state.litter+' litter ziyareti</b> (Litter-Robot). Sıklık ve ağırlık normal — UTI/böbrek sinyali yok. 🟢';
+    if(/(aktivite|hareket|oyun)/.test(q))return 'Aktivite seviyesi <b>%'+state.aktivite+'</b>'+(state.aktivite<45?' — bugün biraz düşük.':' — normal.');
+    if(/(kilo|ağırlık|agirlik|tartı|tarti)/.test(q))return 'Güncel kilo <b>'+state.kilo.toFixed(1)+' kg</b> (Litter-Robot tartısı) — stabil, trend normal.';
+    if(/(uyku|uyu)/.test(q))return 'Bugün <b>'+fmtSleep(state.uykuDk)+'</b> uyku'+(state.uyuyor?' (şu an uyuyor).':' — kediler için normal.');
+    if(/(durum|nasıl|nasil|özet|ozet|sağlık|saglik)/.test(q))return genSummary();
+    return 'Pamuk için durum: <b>'+status().label+'</b>. Mama/iştah, su, litter/idrar, kilo veya aktivite sorabilirsiniz.';
+  }
+  function ask(q){if(!q.trim())return;bub(q,'me');setTimeout(function(){bub(answer(q),'ai');},350);}
+
+  function act(a){
+    switch(a){
+      case 'mama': var g=12+Math.floor(Math.random()*22); state.mamaG+=g; addEvent('🍖 Mama yedi (SureFeed · Pamuk · +'+g+'g)','good'); flash('st-mama'); break;
+      case 'su': var ml=10+Math.floor(Math.random()*30); state.su+=ml; addEvent('💧 Su içildi (akıllı pınar · +'+ml+'ml)','good'); flash('st-su'); break;
+      case 'litter': state.litter++; addEvent('🚽 Litter ziyareti (Litter-Robot · normal)','good'); flash('st-litter'); break;
+      case 'akt': state.aktivite=Math.min(100,state.aktivite+9); addEvent('🐾 Oyun / hareket algılandı','good'); flash('st-akt'); break;
+      case 'uyku': state.uyuyor=!state.uyuyor; if(state.uyuyor){addEvent('😴 Uykuya geçti','info');$('uykuBtnLbl').textContent='Uyandı';}else{var add=20+Math.floor(Math.random()*50);state.uykuDk+=add;addEvent('🌞 Uyandı — '+add+'dk uyku eklendi','good');$('uykuBtnLbl').textContent='Uyudu';flash('st-uyku');} break;
+      case 'tarti': state.kilo=Math.round((state.kilo+(Math.random()-0.5)*0.1)*10)/10; addEvent('⚖️ Tartım: '+state.kilo.toFixed(1)+' kg (Litter-Robot tartısı)','info'); flash('st-kilo'); break;
+      case 'uti': state.uti=true; state.litter+=2; addAlert({id:'uti',cls:'warn',icon:'🚽',title:'İdrar yolu şüphesi',desc:'Son 3 saatte sık ve kısa litter ziyareti, az idrar — UTI/idrar yolu sorunu olabilir.'}); addEvent('⚠️ Anormal litter: sık ziyaret / az idrar','warn'); flash('st-litter'); break;
+      case 'reset': state=init(); events=[]; alerts=[]; $('uykuBtnLbl').textContent='Uyudu'; addEvent('Demo sıfırlandı','good'); break;
+    }
+    renderAll();
+  }
+
+  document.querySelectorAll('.cbtn').forEach(function(b){b.addEventListener('click',function(){act(b.dataset.act);});});
+  $('refreshSum').addEventListener('click',renderSummary);
+  $('chatSend').addEventListener('click',function(){ask($('chatInput').value);$('chatInput').value='';});
+  $('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter'){ask(this.value);this.value='';}});
+  document.querySelectorAll('.chip').forEach(function(c){c.addEventListener('click',function(){ask(c.textContent);});});
+  var autoSw=$('autoSw');
+  function startAuto(){autoTimer=setInterval(function(){if(state.uti)return;var pool=['litter','akt','su'];if(state.mamaG<55)pool.push('mama');act(pool[Math.floor(Math.random()*pool.length)]);},6500);}
+  function stopAuto(){clearInterval(autoTimer);}
+  autoSw.addEventListener('click',function(){auto=!auto;autoSw.classList.toggle('on',auto);auto?startAuto():stopAuto();});
+
+  renderAll();
+  addEvent('İzleme aktif · akıllı mama + su pınarı + Litter-Robot','good');
+  bub('Merhaba 👋 Pamuk’u izliyorum — akıllı mama (SureFeed, gram & hangi hayvan), su pınarı (ml) ve akıllı tuvalet (Litter-Robot · UTI/böbrek erken sinyali). Soldan olay tetikleyin, bana sorun.','ai');
+  startAuto();
+})();
+</script>
+</body>
+</html>
